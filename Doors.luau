@@ -1,4 +1,4 @@
---// Samurai Jack // Private Script v5.0 (Mobile)
+--// Samurai Jack // Private Script v5.1 (Mobile)
 local function Svc(n) local s=game:GetService(n) return (cloneref and cloneref(s)) or s end
 local Players,Workspace,RepStorage,Lighting,RunService,UIS,PPS,CoreGui=Svc("Players"),Svc("Workspace"),Svc("ReplicatedStorage"),Svc("Lighting"),Svc("RunService"),Svc("UserInputService"),Svc("ProximityPromptService"),Svc("CoreGui")
 local LP=Players.LocalPlayer
@@ -10,8 +10,8 @@ local UIParent=(gethui and gethui()) or CoreGui
 if UIParent:FindFirstChild("SJ_Doors") then UIParent.SJ_Doors:Destroy() end
 
 local Cfg={
-    Fullbright=false,NoFog=false,NoShake=false,NoJumpscare=false,FPSBoost=false,
-    SpeedOn=false,SpeedAdd=5,InstantE=false,AutoLoot=false,
+    Fullbright=false,NoFog=false,NoShake=false,NoJumpscare=false,FPSBoost=false,NoSeekFX=false,
+    SpeedOn=false,SpeedAdd=3,InstantE=false,AutoLoot=false,
     InfLockpick=false,AutoBreaker=false,AntiScreech=false,AntiA90=false,AntiEyes=false,
     NotifyEnt=true,
     ESP_Door=true,ESP_Item=true,ESP_Closet=false,ESP_Figure=true,
@@ -31,7 +31,7 @@ local function Drag(obj,handle)
             i.Changed:Connect(function() if i.UserInputState==Enum.UserInputState.End then dr=false end end)
         end
     end)
-    handle.InputChanged:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch then di=i end end)
+    handle.InputChanged:Connect(function(i) if i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType.Touch then di=i end end)
     UIS.InputChanged:Connect(function(i) if i==di and dr then local d=i.Position-ds obj.Position=UDim2.new(sp.X.Scale,sp.X.Offset+d.X,sp.Y.Scale,sp.Y.Offset+d.Y) end end)
 end
 
@@ -78,6 +78,7 @@ Min.MouseButton1Click:Connect(function() Main.Visible=false Circle.Visible=true 
 local cStart=Vector2.zero
 Circle.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then cStart=Vector2.new(i.Position.X,i.Position.Y) end end)
 Circle.InputEnded:Connect(function(i) if (i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1) and (Vector2.new(i.Position.X,i.Position.Y)-cStart).Magnitude<12 then Circle.Visible=false Main.Visible=true end end)
+
 local TabBar=Instance.new("Frame",Main)
 TabBar.Size=UDim2.new(1,-12,0,24) TabBar.Position=UDim2.new(0,6,0,34) TabBar.BackgroundTransparency=1
 local TabLayout=Instance.new("UIListLayout",TabBar)
@@ -138,48 +139,69 @@ local function Button(parent,txt,cb)
 end
 
 local RoomESP,EntESP={},{}
+local function DestroyPair(pair)
+    if pair[1] then pcall(function() pair[1]:Destroy() end) end
+    if pair[2] then pcall(function() pair[2]:Destroy() end) end
+end
 local function ClearRoom(n)
-    if RoomESP[n] then for _,v in ipairs(RoomESP[n]) do if v[1] then v[1]:Destroy() end if v[2] then v[2]:Destroy() end end RoomESP[n]=nil end
+    if RoomESP[n] then
+        for _,v in ipairs(RoomESP[n]) do DestroyPair(v) end
+        RoomESP[n]=nil
+    end
+end
+local function GetAdornee(t)
+    if not t then return nil end
+    if t:IsA("BasePart") then return t end
+    if t:IsA("Model") and t.PrimaryPart then return t.PrimaryPart end
+    return t:FindFirstChildWhichIsA("BasePart",true) or t
 end
 local function AddESP(n,t,txt,col,isCloset,showTxt)
-    if not t then return end
-    local adornee=t:IsA("BasePart") and t or t:FindFirstChildWhichIsA("BasePart",true) or t
+    local adornee=GetAdornee(t)
+    if not adornee then return end
     RoomESP[n]=RoomESP[n] or {}
-    local hl=Instance.new("Highlight",Gui) hl.FillColor=col hl.OutlineColor=col hl.FillTransparency=isCloset and 0.8 or 0.6 hl.Adornee=t
+    local hl=Instance.new("Highlight",Gui)
+    hl.FillColor=col hl.OutlineColor=col hl.FillTransparency=isCloset and 0.82 or 0.55 hl.Adornee=t
     local bb
     if showTxt then
-        bb=Instance.new("BillboardGui",Gui) bb.Size=UDim2.new(0,90,0,18) bb.StudsOffset=Vector3.new(0,1.2,0) bb.AlwaysOnTop=true bb.Adornee=adornee
-        local lb=Instance.new("TextLabel",bb) lb.Size=UDim2.new(1,0,1,0) lb.BackgroundTransparency=1 lb.Font=Enum.Font.GothamBold lb.Text=txt lb.TextColor3=col lb.TextStrokeTransparency=0.4 lb.TextSize=9
+        bb=Instance.new("BillboardGui",Gui)
+        bb.Size=UDim2.new(0,96,0,18) bb.StudsOffset=Vector3.new(0,1.3,0) bb.AlwaysOnTop=true bb.Adornee=adornee
+        local lb=Instance.new("TextLabel",bb)
+        lb.Size=UDim2.new(1,0,1,0) lb.BackgroundTransparency=1 lb.Font=Enum.Font.GothamBold lb.Text=txt lb.TextColor3=col lb.TextStrokeTransparency=0.35 lb.TextSize=9
     end
     table.insert(RoomESP[n],{hl,bb})
 end
+
 local Items={KeyObtain="Ключ",LeverForGate="Рычаг",LiveHintBook="Книга",LiveBreakerPolePickup="Предохранитель",Crucifix="Распятие",SkeletonKey="Скелет. ключ",Lockpick="Отмычка",Battery="Батарейка",Bandage="Пластырь"}
 local FigNames={FigureRig=true,FigureRagdoll=true,Figure=true}
 
 local function TrackFig(obj)
-    if not FigNames[obj.Name] then return end
-    if EntESP[obj] then
-        if EntESP[obj][1] then EntESP[obj][1]:Destroy() end
-        if EntESP[obj][2] then EntESP[obj][2]:Destroy() end
-        EntESP[obj]=nil
-    end
+    if not obj or not FigNames[obj.Name] then return end
+    if EntESP[obj] then DestroyPair(EntESP[obj]) EntESP[obj]=nil end
     if not Cfg.ESP_Figure then return end
-    task.wait(0.1)
-    local part=obj:FindFirstChildWhichIsA("BasePart",true) or obj
-    local hl=Instance.new("Highlight",Gui) hl.FillColor=Color3.fromRGB(255,90,0) hl.OutlineColor=Color3.new(1,1,1) hl.FillTransparency=0.35 hl.Adornee=obj
+    local part=GetAdornee(obj)
+    if not part then return end
+    local hl=Instance.new("Highlight",Gui)
+    hl.FillColor=Color3.fromRGB(255,90,0) hl.OutlineColor=Color3.new(1,1,1) hl.FillTransparency=0.35 hl.Adornee=obj
     local bb
     if Cfg.Txt_Figure then
-        bb=Instance.new("BillboardGui",Gui) bb.Size=UDim2.new(0,100,0,20) bb.StudsOffset=Vector3.new(0,3.5,0) bb.AlwaysOnTop=true bb.Adornee=part
-        local lb=Instance.new("TextLabel",bb) lb.Size=UDim2.new(1,0,1,0) lb.BackgroundTransparency=1 lb.Font=Enum.Font.GothamBold lb.Text="⚠ FIGURE" lb.TextColor3=Color3.fromRGB(255,110,30) lb.TextStrokeTransparency=0.2 lb.TextSize=10
+        bb=Instance.new("BillboardGui",Gui)
+        bb.Size=UDim2.new(0,104,0,20) bb.StudsOffset=Vector3.new(0,3.5,0) bb.AlwaysOnTop=true bb.Adornee=part
+        local lb=Instance.new("TextLabel",bb)
+        lb.Size=UDim2.new(1,0,1,0) lb.BackgroundTransparency=1 lb.Font=Enum.Font.GothamBold lb.Text="⚠ FIGURE" lb.TextColor3=Color3.fromRGB(255,110,30) lb.TextStrokeTransparency=0.2 lb.TextSize=10
     end
     EntESP[obj]={hl,bb}
-    obj.AncestryChanged:Connect(function(_,p) if not p and EntESP[obj] then if hl then hl:Destroy() end if bb then bb:Destroy() end EntESP[obj]=nil end end)
+    obj.AncestryChanged:Connect(function(_,p)
+        if not p and EntESP[obj] then DestroyPair(EntESP[obj]) EntESP[obj]=nil end
+    end)
 end
 
 local function RefreshESP()
     local cur=tonumber(LP:GetAttribute("CurrentRoom")) or GameData.LatestRoom.Value
     local valid={[cur]=true,[cur+1]=true,[cur+2]=true}
     for k in pairs(RoomESP) do if not valid[k] then ClearRoom(k) end end
+    for obj,pair in pairs(EntESP) do
+        if not obj or not obj.Parent then DestroyPair(pair) EntESP[obj]=nil end
+    end
     for r in pairs(valid) do
         ClearRoom(r)
         local m=Rooms:FindFirstChild(tostring(r))
@@ -202,7 +224,7 @@ local function RefreshESP()
 end
 
 LP:GetAttributeChangedSignal("CurrentRoom"):Connect(RefreshESP)
-Rooms.ChildAdded:Connect(function() task.wait(0.3) RefreshESP() end)
+Rooms.ChildAdded:Connect(function() task.wait(0.25) RefreshESP() end)
 
 local Alerts={RushMoving={"RUSH","Быстро в шкаф!"},AmbushMoving={"AMBUSH","Прячься (несколько волн)!"},Eyes={"EYES","Не смотри на него!"},Lookman={"EYES","Не смотри на него!"},BackdoorLookman={"LOOKMAN","Отведи камеру!"},BackdoorRush={"BLITZ","Срочно в укрытие!"},A60={"A-60","Срочно в шкаф!"},A120={"A-120","Срочно в шкаф!"},SallyMoving={"SALLY","Выброси ей предмет!"},GloombatSwarm={"GLOOMBATS","Выключи свет!"}}
 local function TrackEnt(o)
@@ -211,12 +233,16 @@ local function TrackEnt(o)
     if not inf then return end
     if Cfg.NotifyEnt then Notify("ОПАСНОСТЬ: "..inf[1],inf[2],Color3.fromRGB(255,65,65),6,true) end
     if Cfg.Txt_Ent and not EntESP[o] then
-        task.wait(0.1)
-        local part=o:IsA("BasePart") and o or o:FindFirstChildWhichIsA("BasePart",true) or o
-        local bb=Instance.new("BillboardGui",Gui) bb.Size=UDim2.new(0,100,0,20) bb.StudsOffset=Vector3.new(0,2.5,0) bb.AlwaysOnTop=true bb.Adornee=part
-        local lb=Instance.new("TextLabel",bb) lb.Size=UDim2.new(1,0,1,0) lb.BackgroundTransparency=1 lb.Font=Enum.Font.GothamBold lb.Text="⚠ "..inf[1] lb.TextColor3=Color3.fromRGB(255,70,70) lb.TextStrokeTransparency=0.2 lb.TextSize=10
+        local part=GetAdornee(o)
+        if not part then return end
+        local bb=Instance.new("BillboardGui",Gui)
+        bb.Size=UDim2.new(0,100,0,20) bb.StudsOffset=Vector3.new(0,2.5,0) bb.AlwaysOnTop=true bb.Adornee=part
+        local lb=Instance.new("TextLabel",bb)
+        lb.Size=UDim2.new(1,0,1,0) lb.BackgroundTransparency=1 lb.Font=Enum.Font.GothamBold lb.Text="⚠ "..inf[1] lb.TextColor3=Color3.fromRGB(255,70,70) lb.TextStrokeTransparency=0.2 lb.TextSize=10
         EntESP[o]={nil,bb}
-        o.AncestryChanged:Connect(function(_,p) if not p and EntESP[o] then bb:Destroy() EntESP[o]=nil end end)
+        o.AncestryChanged:Connect(function(_,p)
+            if not p and EntESP[o] then DestroyPair(EntESP[o]) EntESP[o]=nil end
+        end)
     end
 end
 Workspace.ChildAdded:Connect(function(c) TrackEnt(c) end)
@@ -226,11 +252,41 @@ local function ApplySoap(obj)
     if obj:IsA("BasePart") then obj.Material=Enum.Material.SmoothPlastic obj.Reflectance=0
     elseif obj:IsA("Decal") or obj:IsA("Texture") then obj.Transparency=1 end
 end
+
+local function CleanSeekFX(obj)
+    if not Cfg.NoSeekFX then return end
+    local n=string.lower(obj.Name)
+    if obj:IsA("ParticleEmitter") or obj:IsA("Fire") or obj:IsA("Beam") or obj:IsA("Trail") then
+        if n:find("fire") or n:find("seek") or n:find("smoke") or n:find("ember") then
+            pcall(function() obj.Enabled=false end)
+        end
+    elseif (obj:IsA("BasePart") or obj:IsA("Decal") or obj:IsA("Texture")) and (n:find("seekarm") or n:find("seek_hand") or n:find("firepart")) then
+        pcall(function()
+            obj.Transparency=1
+            if obj:IsA("BasePart") then obj.CanCollide=false end
+        end)
+    end
+end
+
+local function SyncSpeedAttr()
+    local ch=LP.Character
+    if ch then
+        local target=Cfg.SpeedOn and Cfg.SpeedAdd or 0
+        if ch:GetAttribute("SpeedBoostExtra")~=target then
+            ch:SetAttribute("SpeedBoostExtra",target)
+        end
+    end
+end
+
 --// INFO
 LabelBox(PageInfo,"Автор: Samurai Jack",Color3.fromRGB(110,175,255))
-LabelBox(PageInfo,"Статус: Private Script v5.0",Color3.fromRGB(95,235,140))
+LabelBox(PageInfo,"Статус: Private Script v5.1",Color3.fromRGB(95,235,140))
 local RoomInfoLbl=LabelBox(PageInfo,"Этаж: "..tostring(GameData.Floor.Value).." | Комната: 0")
-Button(PageInfo,"Выгрузить скрипт (Close UI)",function() Gui:Destroy() end)
+Button(PageInfo,"Выгрузить скрипт (Close UI)",function()
+    for n in pairs(RoomESP) do ClearRoom(n) end
+    for _,pair in pairs(EntESP) do DestroyPair(pair) end
+    Gui:Destroy()
+end)
 
 --// MAIN
 Toggle(PageMain,"Мягкое ночное зрение",Cfg.Fullbright,function(v) Cfg.Fullbright=v end)
@@ -245,29 +301,40 @@ Toggle(PageMain,"Мыльные текстуры (FPS)",Cfg.FPSBoost,function(v)
     Cfg.FPSBoost=v
     if v then for _,o in ipairs(Workspace:GetDescendants()) do ApplySoap(o) end end
 end)
-Toggle(PageMain,"Включить ускорение",Cfg.SpeedOn,function(v) Cfg.SpeedOn=v end)
+Toggle(PageMain,"Seek: убрать огонь/руки (визуал)",Cfg.NoSeekFX,function(v)
+    Cfg.NoSeekFX=v
+    if v then
+        for _,o in ipairs(Rooms:GetDescendants()) do CleanSeekFX(o) end
+        for _,o in ipairs(Workspace:GetChildren()) do
+            if string.lower(o.Name):find("seek") then
+                for _,d in ipairs(o:GetDescendants()) do CleanSeekFX(d) end
+            end
+        end
+    end
+end)
+Toggle(PageMain,"Мягкое ускорение (без спама)",Cfg.SpeedOn,function(v) Cfg.SpeedOn=v SyncSpeedAttr() end)
 do
     local f=Instance.new("Frame",PageMain) f.Size=UDim2.new(1,-4,0,26) f.BackgroundColor3=Color3.fromRGB(25,28,37) f.BorderSizePixel=0
     Instance.new("UICorner",f).CornerRadius=UDim.new(0,5)
-    local l=Instance.new("TextLabel",f) l.Size=UDim2.new(1,-80,1,0) l.Position=UDim2.new(0,8,0,0) l.BackgroundTransparency=1 l.Font=Enum.Font.GothamSemibold l.Text="Скорость (макс +6): +"..Cfg.SpeedAdd l.TextColor3=Color3.fromRGB(220,224,235) l.TextSize=10 l.TextXAlignment=Enum.TextXAlignment.Left
+    local l=Instance.new("TextLabel",f) l.Size=UDim2.new(1,-80,1,0) l.Position=UDim2.new(0,8,0,0) l.BackgroundTransparency=1 l.Font=Enum.Font.GothamSemibold l.Text="Скорость (макс +4): +"..Cfg.SpeedAdd l.TextColor3=Color3.fromRGB(220,224,235) l.TextSize=10 l.TextXAlignment=Enum.TextXAlignment.Left
     local m=Instance.new("TextButton",f) m.Size=UDim2.new(0,24,0,20) m.Position=UDim2.new(1,-56,0.5,-10) m.BackgroundColor3=Color3.fromRGB(45,50,65) m.Font=Enum.Font.GothamBold m.Text="-" m.TextColor3=Color3.new(1,1,1) m.TextSize=12
     Instance.new("UICorner",m).CornerRadius=UDim.new(0,4)
     local p=Instance.new("TextButton",f) p.Size=UDim2.new(0,24,0,20) p.Position=UDim2.new(1,-28,0.5,-10) p.BackgroundColor3=Color3.fromRGB(45,50,65) p.Font=Enum.Font.GothamBold p.Text="+" p.TextColor3=Color3.new(1,1,1) p.TextSize=12
     Instance.new("UICorner",p).CornerRadius=UDim.new(0,4)
-    m.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.max(0,Cfg.SpeedAdd-1) l.Text="Скорость (макс +6): +"..Cfg.SpeedAdd end)
-    p.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.min(6,Cfg.SpeedAdd+1) l.Text="Скорость (макс +6): +"..Cfg.SpeedAdd end)
+    m.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.max(0,Cfg.SpeedAdd-1) l.Text="Скорость (макс +4): +"..Cfg.SpeedAdd SyncSpeedAttr() end)
+    p.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.min(4,Cfg.SpeedAdd+1) l.Text="Скорость (макс +4): +"..Cfg.SpeedAdd SyncSpeedAttr() end)
 end
 Toggle(PageMain,"Мгновенное нажатие E",Cfg.InstantE,function(v) Cfg.InstantE=v end)
 Toggle(PageMain,"Авто-сбор золота и лута",Cfg.AutoLoot,function(v) Cfg.AutoLoot=v end)
 
---// VISUALS (Включение самих ESP)
+--// VISUALS
 Toggle(PageVis,"Уведомления о монстрах",Cfg.NotifyEnt,function(v) Cfg.NotifyEnt=v end)
 Toggle(PageVis,"ESP: Двери (3 вперед)",Cfg.ESP_Door,function(v) Cfg.ESP_Door=v RefreshESP() end)
 Toggle(PageVis,"ESP: Ключи, книги, рычаги",Cfg.ESP_Item,function(v) Cfg.ESP_Item=v RefreshESP() end)
 Toggle(PageVis,"ESP: Шкафы и укрытия",Cfg.ESP_Closet,function(v) Cfg.ESP_Closet=v RefreshESP() end)
 Toggle(PageVis,"ESP: Фигура (50/100 комн.)",Cfg.ESP_Figure,function(v) Cfg.ESP_Figure=v RefreshESP() end)
 
---// ESP SET (Настройка текста для каждого ESP отдельно)
+--// ESP SET
 Toggle(PageEspSet,"Текст: Двери",Cfg.Txt_Door,function(v) Cfg.Txt_Door=v RefreshESP() end)
 Toggle(PageEspSet,"Текст: Ключи и предметы",Cfg.Txt_Item,function(v) Cfg.Txt_Item=v RefreshESP() end)
 Toggle(PageEspSet,"Текст: Шкафы и укрытия",Cfg.Txt_Closet,function(v) Cfg.Txt_Closet=v RefreshESP() end)
@@ -309,7 +376,18 @@ PPS.PromptTriggered:Connect(function(prompt,plr)
     end
 end)
 
-Workspace.DescendantAdded:Connect(function(o) if Cfg.FPSBoost then ApplySoap(o) end end)
+Workspace.DescendantAdded:Connect(function(o)
+    if Cfg.FPSBoost then ApplySoap(o) end
+    if Cfg.NoSeekFX then CleanSeekFX(o) end
+end)
+Rooms.DescendantAdded:Connect(function(o)
+    if Cfg.NoSeekFX then CleanSeekFX(o) end
+end)
+LP.CharacterAdded:Connect(function()
+    task.wait(0.4)
+    SyncSpeedAttr()
+    RefreshESP()
+end)
 
 local Light=Instance.new("PointLight") Light.Brightness=1.1 Light.Range=55 Light.Shadows=false Light.Color=Color3.fromRGB(235,240,255) Light.Enabled=false
 RunService.RenderStepped:Connect(function()
@@ -330,7 +408,6 @@ RunService.RenderStepped:Connect(function()
         for _,v in ipairs(Lighting:GetChildren()) do if v:IsA("Atmosphere") then v.Density=0 end end
     end
     if Cfg.NoShake and hum then hum.CameraOffset=Vector3.zero end
-    if ch then ch:SetAttribute("SpeedBoostExtra", Cfg.SpeedOn and Cfg.SpeedAdd or 0) end
 
     if Cfg.AntiEyes and Remotes and Remotes:FindFirstChild("MotorReplication") then
         if Workspace:FindFirstChild("Eyes") or Workspace:FindFirstChild("Lookman") or Workspace:FindFirstChild("BackdoorLookman") then
@@ -371,5 +448,6 @@ task.spawn(function()
     end
 end)
 
+SyncSpeedAttr()
 RefreshESP()
-Notify("Samurai Jack // Private","v5.0 загружен! Вкладка ESP Set добавлена.",Color3.fromRGB(110,175,255),5,true)
+Notify("Samurai Jack // Private","v5.1 загружен: Seek FX, мягкий ESP и фикс скорости.",Color3.fromRGB(110,175,255),5,true)
