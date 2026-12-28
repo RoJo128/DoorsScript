@@ -1,4 +1,4 @@
---// Samurai Jack // Private Script v5.1 (Mobile)
+--// Samurai Jack // Private Script v5.0 (Mobile)
 local function Svc(n) local s=game:GetService(n) return (cloneref and cloneref(s)) or s end
 local Players,Workspace,RepStorage,Lighting,RunService,UIS,PPS,CoreGui=Svc("Players"),Svc("Workspace"),Svc("ReplicatedStorage"),Svc("Lighting"),Svc("RunService"),Svc("UserInputService"),Svc("ProximityPromptService"),Svc("CoreGui")
 local LP=Players.LocalPlayer
@@ -10,8 +10,7 @@ local UIParent=(gethui and gethui()) or CoreGui
 if UIParent:FindFirstChild("SJ_Doors") then UIParent.SJ_Doors:Destroy() end
 
 local Cfg={
-    Fullbright=false,NoFog=false,NoShake=false,NoJumpscare=false,FPSBoost=false,
-    FOVOn=false,FOV=90,
+    Fullbright=false,NoFog=false,NoShake=false,NoJumpscare=false,FPSBoost=false, FOVOn=false, FOV=90,
     SpeedOn=false,SpeedAdd=5,InstantE=false,AutoLoot=false,
     InfLockpick=false,AutoBreaker=false,AntiScreech=false,AntiA90=false,AntiEyes=false,
     NotifyEnt=true,
@@ -79,7 +78,6 @@ Min.MouseButton1Click:Connect(function() Main.Visible=false Circle.Visible=true 
 local cStart=Vector2.zero
 Circle.InputBegan:Connect(function(i) if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then cStart=Vector2.new(i.Position.X,i.Position.Y) end end)
 Circle.InputEnded:Connect(function(i) if (i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1) and (Vector2.new(i.Position.X,i.Position.Y)-cStart).Magnitude<12 then Circle.Visible=false Main.Visible=true end end)
-
 local TabBar=Instance.new("Frame",Main)
 TabBar.Size=UDim2.new(1,-12,0,24) TabBar.Position=UDim2.new(0,6,0,34) TabBar.BackgroundTransparency=1
 local TabLayout=Instance.new("UIListLayout",TabBar)
@@ -138,6 +136,7 @@ local function Button(parent,txt,cb)
     Instance.new("UICorner",b).CornerRadius=UDim.new(0,5)
     b.MouseButton1Click:Connect(cb)
 end
+
 local RoomESP,EntESP={},{}
 local function ClearRoom(n)
     if RoomESP[n] then for _,v in ipairs(RoomESP[n]) do if v[1] then v[1]:Destroy() end if v[2] then v[2]:Destroy() end end RoomESP[n]=nil end
@@ -227,10 +226,9 @@ local function ApplySoap(obj)
     if obj:IsA("BasePart") then obj.Material=Enum.Material.SmoothPlastic obj.Reflectance=0
     elseif obj:IsA("Decal") or obj:IsA("Texture") then obj.Transparency=1 end
 end
-
 --// INFO
 LabelBox(PageInfo,"Автор: Samurai Jack",Color3.fromRGB(110,175,255))
-LabelBox(PageInfo,"Статус: Private Script v5.1",Color3.fromRGB(95,235,140))
+LabelBox(PageInfo,"Статус: Private Script v5.0",Color3.fromRGB(95,235,140))
 local RoomInfoLbl=LabelBox(PageInfo,"Этаж: "..tostring(GameData.Floor.Value).." | Комната: 0")
 Button(PageInfo,"Выгрузить скрипт (Close UI)",function() Gui:Destroy() end)
 
@@ -262,7 +260,7 @@ end
 Toggle(PageMain,"Мгновенное нажатие E",Cfg.InstantE,function(v) Cfg.InstantE=v end)
 Toggle(PageMain,"Авто-сбор золота и лута",Cfg.AutoLoot,function(v) Cfg.AutoLoot=v end)
 
---// VISUALS (Включение самих ESP + FOV)
+--// VISUALS (Включение самих ESP)
 Toggle(PageVis,"Уведомления о монстрах",Cfg.NotifyEnt,function(v) Cfg.NotifyEnt=v end)
 Toggle(PageVis,"ESP: Двери (3 вперед)",Cfg.ESP_Door,function(v) Cfg.ESP_Door=v RefreshESP() end)
 Toggle(PageVis,"ESP: Ключи, книги, рычаги",Cfg.ESP_Item,function(v) Cfg.ESP_Item=v RefreshESP() end)
@@ -281,8 +279,9 @@ do
     local p=Instance.new("TextButton",f) p.Size=UDim2.new(0,24,0,20) p.Position=UDim2.new(1,-28,0.5,-10) p.BackgroundColor3=Color3.fromRGB(45,50,65) p.Font=Enum.Font.GothamBold p.Text="+" p.TextColor3=Color3.new(1,1,1) p.TextSize=12
     Instance.new("UICorner",p).CornerRadius=UDim.new(0,4)
     m.MouseButton1Click:Connect(function() Cfg.FOV=math.max(70,Cfg.FOV-5) l.Text="Угол обзора (FOV): "..Cfg.FOV end)
-### Часть 3 из 3 (Вкладки ESP Set / Exploits, фоновые циклы и финал)
-```lua
+    p.MouseButton1Click:Connect(function() Cfg.FOV=math.min(120,Cfg.FOV+5) l.Text="Угол обзора (FOV): "..Cfg.FOV end)
+end
+
 --// ESP SET (Настройка текста для каждого ESP отдельно)
 Toggle(PageEspSet,"Текст: Двери",Cfg.Txt_Door,function(v) Cfg.Txt_Door=v RefreshESP() end)
 Toggle(PageEspSet,"Текст: Ключи и предметы",Cfg.Txt_Item,function(v) Cfg.Txt_Item=v RefreshESP() end)
@@ -346,7 +345,7 @@ RunService.RenderStepped:Connect(function()
         for _,v in ipairs(Lighting:GetChildren()) do if v:IsA("Atmosphere") then v.Density=0 end end
     end
     if Cfg.NoShake and hum then hum.CameraOffset=Vector3.zero end
-    if Cfg.FOVOn and Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView=Cfg.FOV end
+        if Cfg.FOVOn and Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView=Cfg.FOV end
     if ch then ch:SetAttribute("SpeedBoostExtra", Cfg.SpeedOn and Cfg.SpeedAdd or 0) end
 
     if Cfg.AntiEyes and Remotes and Remotes:FindFirstChild("MotorReplication") then
@@ -389,4 +388,4 @@ task.spawn(function()
 end)
 
 RefreshESP()
-Notify("Samurai Jack // Private","v5.1 загружен! FOV добавлен в Visuals.",Color3.fromRGB(110,175,255),5,true)
+Notify("Samurai Jack // Private","v5.1 загружен! Вкладка ESP Set добавлена.",Color3.fromRGB(110,175,255),5,true)
