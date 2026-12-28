@@ -280,6 +280,7 @@ do
     Instance.new("UICorner",m).CornerRadius=UDim.new(0,4)
     local p=Instance.new("TextButton",f) p.Size=UDim2.new(0,24,0,20) p.Position=UDim2.new(1,-28,0.5,-10) p.BackgroundColor3=Color3.fromRGB(45,50,65) p.Font=Enum.Font.GothamBold p.Text="+" p.TextColor3=Color3.new(1,1,1) p.TextSize=12
     Instance.new("UICorner",p).CornerRadius=UDim.new(0,4)
+    m.MouseButton1Click:Connect(function() Cfg.FOV=math.max(70,Cfg.FOV-5) l.Text="Угол обзора (FOV): "..Cfg.FOV end)
 ### Часть 3 из 3 (Вкладки ESP Set / Exploits, фоновые циклы и финал)
 ```lua
 --// ESP SET (Настройка текста для каждого ESP отдельно)
