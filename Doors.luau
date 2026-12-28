@@ -1,4 +1,4 @@
---// Samurai Jack // Private Script v5.0 (Mobile)
+--// Samurai Jack // Private Script v5.1 (Mobile)
 local function Svc(n) local s=game:GetService(n) return (cloneref and cloneref(s)) or s end
 local Players,Workspace,RepStorage,Lighting,RunService,UIS,PPS,CoreGui=Svc("Players"),Svc("Workspace"),Svc("ReplicatedStorage"),Svc("Lighting"),Svc("RunService"),Svc("UserInputService"),Svc("ProximityPromptService"),Svc("CoreGui")
 local LP=Players.LocalPlayer
@@ -228,7 +228,7 @@ local function ApplySoap(obj)
 end
 --// INFO
 LabelBox(PageInfo,"Автор: Samurai Jack",Color3.fromRGB(110,175,255))
-LabelBox(PageInfo,"Статус: Private Script v5.0",Color3.fromRGB(95,235,140))
+LabelBox(PageInfo,"Статус: Private Script v5.1",Color3.fromRGB(95,235,140))
 local RoomInfoLbl=LabelBox(PageInfo,"Этаж: "..tostring(GameData.Floor.Value).." | Комната: 0")
 Button(PageInfo,"Выгрузить скрипт (Close UI)",function() Gui:Destroy() end)
 
