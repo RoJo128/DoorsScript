@@ -228,7 +228,7 @@ local function ApplySoap(obj)
 end
 --// INFO
 LabelBox(PageInfo,"Автор: Samurai Jack",Color3.fromRGB(110,175,255))
-LabelBox(PageInfo,"Статус: Private Script v5.1",Color3.fromRGB(95,235,140))
+LabelBox(PageInfo,"Статус: Private Script v5.2",Color3.fromRGB(95,235,140))
 local RoomInfoLbl=LabelBox(PageInfo,"Этаж: "..tostring(GameData.Floor.Value).." | Комната: 0")
 Button(PageInfo,"Выгрузить скрипт (Close UI)",function() Gui:Destroy() end)
 
@@ -255,7 +255,7 @@ do
     local p=Instance.new("TextButton",f) p.Size=UDim2.new(0,24,0,20) p.Position=UDim2.new(1,-28,0.5,-10) p.BackgroundColor3=Color3.fromRGB(45,50,65) p.Font=Enum.Font.GothamBold p.Text="+" p.TextColor3=Color3.new(1,1,1) p.TextSize=12
     Instance.new("UICorner",p).CornerRadius=UDim.new(0,4)
     m.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.max(0,Cfg.SpeedAdd-1) l.Text="Скорость (макс +6): +"..Cfg.SpeedAdd end)
-    p.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.min(6,Cfg.SpeedAdd+1) l.Text="Скорость (макс +6): +"..Cfg.SpeedAdd end)
+    p.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.min(10,Cfg.SpeedAdd+1) l.Text="Скорость (макс +10): +"..Cfg.SpeedAdd end)
 end
 Toggle(PageMain,"Мгновенное нажатие E",Cfg.InstantE,function(v) Cfg.InstantE=v end)
 Toggle(PageMain,"Авто-сбор золота и лута",Cfg.AutoLoot,function(v) Cfg.AutoLoot=v end)
@@ -354,6 +354,30 @@ RunService.RenderStepped:Connect(function()
         end
     end
 end)
+-- Вставь этот блок здесь:
+local ch = game.Players.LocalPlayer.Character
+if ch and ch:FindFirstChild("Humanoid") then
+    local hum = ch.Humanoid
+    hum.WalkSpeed = 50 -- Скорость увеличена
+end
+
+local root = ch:FindFirstChild("HumanoidRootPart")
+if root then
+    local speed = 50
+    game:GetService("RunService").RenderStepped:Connect(function()
+        local vel = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z) * speed
+        root.CFrame = CFrame.new(root.Position) * CFrame.new(vel * 0.05, 0, 0)
+    end)
+end
+
+local anti = game:GetService("ReplicatedStorage"):FindFirstChild("RemotesFolder") or game:GetService("ReplicatedStorage"):FindFirstChild("EntityInfo")
+if anti then
+    for _, v in ipairs(anti:GetChildren()) do
+        if v:IsA("RemoteEvent") then
+            v:FireServer()
+        end
+    end
+end
 
 task.spawn(function()
     while task.wait(0.2) do
@@ -388,4 +412,4 @@ task.spawn(function()
 end)
 
 RefreshESP()
-Notify("Samurai Jack // Private","v5.1 загружен! Вкладка ESP Set добавлена.",Color3.fromRGB(110,175,255),5,true)
+Notify("Samurai Jack // Private","v5.2 загружен! Скорость переделана.",Color3.fromRGB(110,175,255),5,true)
