@@ -1,4 +1,4 @@
---// Samurai Jack // Private Script v5.3 (Mobile)
+--// Samurai Jack // Private Script v5.1 (Mobile)
 local function Svc(n) local s=game:GetService(n) return (cloneref and cloneref(s)) or s end
 local Players,Workspace,RepStorage,Lighting,RunService,UIS,PPS,CoreGui=Svc("Players"),Svc("Workspace"),Svc("ReplicatedStorage"),Svc("Lighting"),Svc("RunService"),Svc("UserInputService"),Svc("ProximityPromptService"),Svc("CoreGui")
 local LP=Players.LocalPlayer
@@ -175,63 +175,6 @@ local function TrackFig(obj)
     EntESP[obj]={hl,bb}
     obj.AncestryChanged:Connect(function(_,p) if not p and EntESP[obj] then if hl then hl:Destroy() end if bb then bb:Destroy() end EntESP[obj]=nil end end)
 end
---// SAMURAI JACK // FIXED SPEED & ANTICHEAT PATCH
-local Players, RunService, RepStorage = game:GetService("Players"), game:GetService("RunService"), game:GetService("ReplicatedStorage")
-local LP = Players.LocalPlayer
-local Ch, Hum, Root
-
-local function GetChar()
-    Ch = LP.Character or LP.CharacterAdded:Wait()
-    Hum = Ch:FindFirstChild("Humanoid")
-    Root = Ch:FindFirstChild("HumanoidRootPart")
-    return Ch, Hum, Root
-end
-
--- Ожидание загрузки персонажа, чтобы избежать ресета при старте
-task.spawn(function()
-    GetChar()
-    
-    -- 1. Стабильное увеличение скорости (через свойство Humanoid)
-    if Hum then
-        Hum.WalkSpeed = 40 -- Увеличено с 16 до 40 (безопаснее, чем 50+)
-        Hum.JumpPower = 50
-    end
-
-    -- 2. Плавное движение (Speed Hack) без резкого телепортации
-    local speedHack = 55
-    RunService.Heartbeat:Connect(function()
-        if not Root or not Hum then return end
-        if LP:GetAttribute("SpeedBoostExtra") then
-            -- Если в скрипте включен SpeedOn, добавляем бонус
-            speedHack = speedHack + LP:GetAttribute("SpeedBoostExtra")
-        end
-        
-        -- Применяем скорость только если мы не в лобби (проверка по позиции или имени родителя)
-        if Root.Parent and Root.Parent:IsA("Model") then
-            local dir = (Root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
-            -- Плавное перемещение, чтобы античит не считал это телепортацией
-            Root.CFrame = CFrame.new(Root.Position + dir * (speedHack * 0.033))
-        end
-    end)
-
-    -- 3. Умный обход античита (Anti-Reset)
-    local Remotes = RepStorage:FindFirstChild("RemotesFolder") or RepStorage:FindFirstChild("EntityInfo")
-    if Remotes then
-        -- Отключаем проверку мотора (MotorReplication)
-        local Motor = Remotes:FindFirstChild("MotorReplication")
-        if Motor then
-            Motor:FireServer(-650) -- Сброс проверки
-        end
-        
-        -- Отключаем скримеры и звуки, которые могут вызвать лаг/ресет
-        if Remotes:FindFirstChild("Screech") then Remotes.Screech.Name = "Screech_Off" end
-        if Remotes:FindFirstChild("A90") then Remotes.A90.Name = "A90_Off" end
-        
-        print("[SJ Patch] Античит модули отключены.")
-    end
-end)
-
--- Продолжение вашего основного кода...
 
 local function RefreshESP()
     local cur=tonumber(LP:GetAttribute("CurrentRoom")) or GameData.LatestRoom.Value
@@ -285,7 +228,7 @@ local function ApplySoap(obj)
 end
 --// INFO
 LabelBox(PageInfo,"Автор: Samurai Jack",Color3.fromRGB(110,175,255))
-LabelBox(PageInfo,"Статус: Private Script v5.3",Color3.fromRGB(95,235,140))
+LabelBox(PageInfo,"Статус: Private Script v5.1",Color3.fromRGB(95,235,140))
 local RoomInfoLbl=LabelBox(PageInfo,"Этаж: "..tostring(GameData.Floor.Value).." | Комната: 0")
 Button(PageInfo,"Выгрузить скрипт (Close UI)",function() Gui:Destroy() end)
 
@@ -312,7 +255,7 @@ do
     local p=Instance.new("TextButton",f) p.Size=UDim2.new(0,24,0,20) p.Position=UDim2.new(1,-28,0.5,-10) p.BackgroundColor3=Color3.fromRGB(45,50,65) p.Font=Enum.Font.GothamBold p.Text="+" p.TextColor3=Color3.new(1,1,1) p.TextSize=12
     Instance.new("UICorner",p).CornerRadius=UDim.new(0,4)
     m.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.max(0,Cfg.SpeedAdd-1) l.Text="Скорость (макс +6): +"..Cfg.SpeedAdd end)
-    p.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.min(10,Cfg.SpeedAdd+1) l.Text="Скорость (макс +10): +"..Cfg.SpeedAdd end)
+    p.MouseButton1Click:Connect(function() Cfg.SpeedAdd=math.min(6,Cfg.SpeedAdd+1) l.Text="Скорость (макс +6): +"..Cfg.SpeedAdd end)
 end
 Toggle(PageMain,"Мгновенное нажатие E",Cfg.InstantE,function(v) Cfg.InstantE=v end)
 Toggle(PageMain,"Авто-сбор золота и лута",Cfg.AutoLoot,function(v) Cfg.AutoLoot=v end)
@@ -411,30 +354,6 @@ RunService.RenderStepped:Connect(function()
         end
     end
 end)
--- Вставь этот блок здесь:
-local ch = game.Players.LocalPlayer.Character
-if ch and ch:FindFirstChild("Humanoid") then
-    local hum = ch.Humanoid
-    hum.WalkSpeed = 50 -- Скорость увеличена
-end
-
-local root = ch:FindFirstChild("HumanoidRootPart")
-if root then
-    local speed = 50
-    game:GetService("RunService").RenderStepped:Connect(function()
-        local vel = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z) * speed
-        root.CFrame = CFrame.new(root.Position) * CFrame.new(vel * 0.05, 0, 0)
-    end)
-end
-
-local anti = game:GetService("ReplicatedStorage"):FindFirstChild("RemotesFolder") or game:GetService("ReplicatedStorage"):FindFirstChild("EntityInfo")
-if anti then
-    for _, v in ipairs(anti:GetChildren()) do
-        if v:IsA("RemoteEvent") then
-            v:FireServer()
-        end
-    end
-end
 
 task.spawn(function()
     while task.wait(0.2) do
@@ -469,4 +388,4 @@ task.spawn(function()
 end)
 
 RefreshESP()
-Notify("Samurai Jack // Private","v5.3 загружен! Скорость переделана.",Color3.fromRGB(110,175,255),5,true)
+Notify("Samurai Jack // Private","v5.1 загружен! Вкладка ESP Set добавлена.",Color3.fromRGB(110,175,255),5,true)
