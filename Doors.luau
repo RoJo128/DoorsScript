@@ -10,10 +10,16 @@ local UIParent=(gethui and gethui()) or CoreGui
 if UIParent:FindFirstChild("SJ_Doors") then UIParent.SJ_Doors:Destroy() end
 
 local Cfg={
-    Fullbright=false,NoFog=false,NoShake=false,NoJumpscare=false,FPSBoost=false,
+    Fullbright=false,NoFog=false,NoShake=false,NoJumpscare=false,FPSBoost=false,FOVOn=false, FOV=90,
     SpeedOn=false,SpeedAdd=5,InstantE=false,AutoLoot=false,
     InfLockpick=false,AutoBreaker=false,AntiScreech=false,AntiA90=false,AntiEyes=false,
     NotifyEnt=true,
+    NotifyList={
+        RushMoving=true, AmbushMoving=true,
+        Eyes=true, Lookman=true, BackdoorLookman=true, BackdoorRush=true,
+        A60=true, A120=true,
+        SallyMoving=true, GloombatSwarm=true
+    },
     ESP_Door=true,ESP_Item=true,ESP_Closet=false,ESP_Figure=true,
     Txt_Door=true,Txt_Item=true,Txt_Closet=false,Txt_Figure=true,Txt_Ent=true
 }
@@ -209,7 +215,7 @@ local function TrackEnt(o)
     if FigNames[o.Name] then TrackFig(o) return end
     local inf=Alerts[o.Name]
     if not inf then return end
-    if Cfg.NotifyEnt then Notify("ОПАСНОСТЬ: "..inf[1],inf[2],Color3.fromRGB(255,65,65),6,true) end
+    if Cfg.NotifyEnt and Cfg.NotifyList[o.Name] then Notify("ОПАСНОСТЬ: "..inf[1],inf[2],Color3.fromRGB(255,65,65),6,true) end
     if Cfg.Txt_Ent and not EntESP[o] then
         task.wait(0.1)
         local part=o:IsA("BasePart") and o or o:FindFirstChildWhichIsA("BasePart",true) or o
@@ -228,7 +234,7 @@ local function ApplySoap(obj)
 end
 --// INFO
 LabelBox(PageInfo,"Автор: Samurai Jack",Color3.fromRGB(110,175,255))
-LabelBox(PageInfo,"Статус: Private Script v5.0",Color3.fromRGB(95,235,140))
+LabelBox(PageInfo,"Статус: Private Script v5.4",Color3.fromRGB(95,235,140))
 local RoomInfoLbl=LabelBox(PageInfo,"Этаж: "..tostring(GameData.Floor.Value).." | Комната: 0")
 Button(PageInfo,"Выгрузить скрипт (Close UI)",function() Gui:Destroy() end)
 
@@ -273,6 +279,38 @@ Toggle(PageEspSet,"Текст: Ключи и предметы",Cfg.Txt_Item,func
 Toggle(PageEspSet,"Текст: Шкафы и укрытия",Cfg.Txt_Closet,function(v) Cfg.Txt_Closet=v RefreshESP() end)
 Toggle(PageEspSet,"Текст: Фигура",Cfg.Txt_Figure,function(v) Cfg.Txt_Figure=v RefreshESP() end)
 Toggle(PageEspSet,"Текст: Монстры (Rush/Ambush)",Cfg.Txt_Ent,function(v) Cfg.Txt_Ent=v end)
+Toggle(PageVis,"Изменить угол обзора (FOV)",Cfg.FOVOn,function(v)
+    Cfg.FOVOn=v
+    if not v and Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView=70 end
+end)
+do
+    local f=Instance.new("Frame",PageVis) f.Size=UDim2.new(1,-4,0,26) f.BackgroundColor3=Color3.fromRGB(25,28,37) f.BorderSizePixel=0
+    Instance.new("UICorner",f).CornerRadius=UDim.new(0,5)
+    local l=Instance.new("TextLabel",f) l.Size=UDim2.new(1,-80,1,0) l.Position=UDim2.new(0,8,0,0) l.BackgroundTransparency=1 l.Font=Enum.Font.GothamSemibold l.Text="Угол обзора (FOV): "..Cfg.FOV l.TextColor3=Color3.fromRGB(220,224,235) l.TextSize=10 l.TextXAlignment=Enum.TextXAlignment.Left
+    local m=Instance.new("TextButton",f) m.Size=UDim2.new(0,24,0,20) m.Position=UDim2.new(1,-56,0.5,-10) m.BackgroundColor3=Color3.fromRGB(45,50,65) m.Font=Enum.Font.GothamBold m.Text="-" m.TextColor3=Color3.new(1,1,1) m.TextSize=12
+    Instance.new("UICorner",m).CornerRadius=UDim.new(0,4)
+    local p=Instance.new("TextButton",f) p.Size=UDim2.new(0,24,0,20) p.Position=UDim2.new(1,-28,0.5,-10) p.BackgroundColor3=Color3.fromRGB(45,50,65) p.Font=Enum.Font.GothamBold p.Text="+" p.TextColor3=Color3.new(1,1,1) p.TextSize=12
+    Instance.new("UICorner",p).CornerRadius=UDim.new(0,4)
+    m.MouseButton1Click:Connect(function() Cfg.FOV=math.max(70,Cfg.FOV-5) l.Text="Угол обзора (FOV): "..Cfg.FOV end)
+    p.MouseButton1Click:Connect(function() Cfg.FOV=math.min(120,Cfg.FOV+5) l.Text="Угол обзора (FOV): "..Cfg.FOV end)
+end
+
+--// Настройка оповещений по каждому монстру
+LabelBox(PageEspSet,"Фильтр оповещений:",Color3.fromRGB(110,175,255))
+Toggle(PageEspSet,"Оповещать: Rush",Cfg.NotifyList.RushMoving,function(v) Cfg.NotifyList.RushMoving=v end)
+Toggle(PageEspSet,"Оповещать: Ambush",Cfg.NotifyList.AmbushMoving,function(v) Cfg.NotifyList.AmbushMoving=v end)
+Toggle(PageEspSet,"Оповещать: Eyes / Lookman",Cfg.NotifyList.Eyes,function(v)
+    Cfg.NotifyList.Eyes=v
+    Cfg.NotifyList.Lookman=v
+    Cfg.NotifyList.BackdoorLookman=v
+end)
+Toggle(PageEspSet,"Оповещать: Blitz (Backdoor)",Cfg.NotifyList.BackdoorRush,function(v) Cfg.NotifyList.BackdoorRush=v end)
+Toggle(PageEspSet,"Оповещать: A-60 и A-120",Cfg.NotifyList.A60,function(v)
+    Cfg.NotifyList.A60=v
+    Cfg.NotifyList.A120=v
+end)
+Toggle(PageEspSet,"Оповещать: Sally",Cfg.NotifyList.SallyMoving,function(v) Cfg.NotifyList.SallyMoving=v end)
+Toggle(PageEspSet,"Оповещать: Gloombats (Тьма)",Cfg.NotifyList.GloombatSwarm,function(v) Cfg.NotifyList.GloombatSwarm=v end)
 
 --// EXPLOITS
 Toggle(PageExp,"Беск. отмычки / Скелет. ключ",Cfg.InfLockpick,function(v) Cfg.InfLockpick=v end)
@@ -331,7 +369,7 @@ RunService.RenderStepped:Connect(function()
     end
     if Cfg.NoShake and hum then hum.CameraOffset=Vector3.zero end
     if ch then ch:SetAttribute("SpeedBoostExtra", Cfg.SpeedOn and Cfg.SpeedAdd or 0) end
-
+    if Cfg.FOVOn and Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView=Cfg.FOV end
     if Cfg.AntiEyes and Remotes and Remotes:FindFirstChild("MotorReplication") then
         if Workspace:FindFirstChild("Eyes") or Workspace:FindFirstChild("Lookman") or Workspace:FindFirstChild("BackdoorLookman") then
             Remotes.MotorReplication:FireServer(-650)
@@ -372,4 +410,4 @@ task.spawn(function()
 end)
 
 RefreshESP()
-Notify("Samurai Jack // Private","v5.0 загружен! Вкладка ESP Set добавлена.",Color3.fromRGB(110,175,255),5,true)
+Notify("Samurai Jack // Private","v5.4 загружен! Вкладка Notify переработан и Fov.",Color3.fromRGB(110,175,255),5,true)
